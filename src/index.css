@@ -1,0 +1,250 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --neon-green: #39ff14;
+  --neon-blue: #00d4ff;
+  --neon-pink: #ff006e;
+  --neon-yellow: #ffbe0b;
+  --dark-bg: #0a0a0f;
+  --dark-panel: #12121a;
+  --dark-border: #1e1e2e;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--dark-bg);
+  color: #e0e0e0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Cyberpunk Grid Background */
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: grid-move 20s linear infinite;
+}
+
+@keyframes grid-move {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}
+
+/* Glowing Text Effects */
+.glow-text {
+  text-shadow: 
+    0 0 10px currentColor,
+    0 0 20px currentColor,
+    0 0 40px currentColor;
+}
+
+.glow-text-subtle {
+  text-shadow: 
+    0 0 5px currentColor,
+    0 0 10px currentColor;
+}
+
+/* Neon Button */
+.neon-button {
+  position: relative;
+  padding: 12px 32px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border: 2px solid var(--neon-green);
+  background: transparent;
+  color: var(--neon-green);
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.neon-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(57, 255, 20, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.neon-button:hover {
+  background: rgba(57, 255, 20, 0.1);
+  box-shadow: 
+    0 0 20px rgba(57, 255, 20, 0.5),
+    inset 0 0 20px rgba(57, 255, 20, 0.1);
+}
+
+.neon-button:hover::before {
+  left: 100%;
+}
+
+.neon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.neon-button.pink {
+  border-color: var(--neon-pink);
+  color: var(--neon-pink);
+}
+
+.neon-button.pink:hover {
+  background: rgba(255, 0, 110, 0.1);
+  box-shadow: 
+    0 0 20px rgba(255, 0, 110, 0.5),
+    inset 0 0 20px rgba(255, 0, 110, 0.1);
+}
+
+.neon-button.blue {
+  border-color: var(--neon-blue);
+  color: var(--neon-blue);
+}
+
+.neon-button.blue:hover {
+  background: rgba(0, 212, 255, 0.1);
+  box-shadow: 
+    0 0 20px rgba(0, 212, 255, 0.5),
+    inset 0 0 20px rgba(0, 212, 255, 0.1);
+}
+
+/* Panel Styles */
+.cyber-panel {
+  background: var(--dark-panel);
+  border: 1px solid var(--dark-border);
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dark-panel);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dark-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-green);
+}
+
+/* Health Bar Animation */
+@keyframes health-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.health-low {
+  animation: health-pulse 0.5s ease-in-out infinite;
+}
+
+/* Tank Label */
+.tank-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* Log Entry Animation */
+@keyframes log-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.log-entry {
+  animation: log-slide-in 0.3s ease-out;
+}
+
+/* Winner Animation */
+@keyframes winner-scale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.winner-animation {
+  animation: winner-scale 1s ease-in-out infinite;
+}
+
+/* Explosion Effect */
+@keyframes explosion {
+  0% { 
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% { 
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.explosion {
+  animation: explosion 0.5s ease-out forwards;
+}
+
+/* Canvas Container */
+.game-canvas-container {
+  position: relative;
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+  border: 2px solid var(--dark-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.game-canvas-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.1) 2px,
+      rgba(0, 0, 0, 0.1) 4px
+    );
+}
+
+
+

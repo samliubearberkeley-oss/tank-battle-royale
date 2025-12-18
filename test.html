@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据库操作测试</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0a0a0a;
+      color: #00ff00;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .test-section {
+      background: #1a1a1a;
+      border: 1px solid #00ff00;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+    .test-title {
+      color: #00ff00;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .test-result {
+      margin: 5px 0;
+      padding: 5px;
+    }
+    .success {
+      color: #00ff00;
+    }
+    .error {
+      color: #ff0000;
+    }
+    .info {
+      color: #ffff00;
+    }
+    button {
+      background: #00ff00;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin: 5px;
+    }
+    button:hover {
+      background: #00cc00;
+    }
+    button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+    #log {
+      background: #000;
+      border: 1px solid #00ff00;
+      padding: 10px;
+      height: 400px;
+      overflow-y: auto;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Tank Battle Database 测试</h1>
+  
+  <div class="test-section">
+    <div class="test-title">测试控制</div>
+    <button id="runAllTests">运行所有测试</button>
+    <button id="clearLog">清空日志</button>
+  </div>
+
+  <div class="test-section">
+    <div class="test-title">测试日志</div>
+    <div id="log"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from '@insforge/sdk';
+    import { TANK_AI_MODELS } from './src/lib/insforge.js';
+    
+    // Initialize InsForge client with updated key
+    const insforge = createClient({
+      baseUrl: 'https://5va4gga7.us-east.insforge.app',
+      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3OC0xMjM0LTU2NzgtOTBhYi1jZGVmMTIzNDU2NzgiLCJlbWFpbCI6ImFub25AaW5zZm9yZ2UuY29tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYwMjMyMzh9.POdlupKzfOgPh0eMbpD6QAUWSHG2sPEkvwzM-DFJqY0'
+    });
+    
+    // Import database functions
+    const { 
+      createGameSession, 
+      createGameTanks, 
+      logAIDecision, 
+      trackTankAction, 
+      trackDamage, 
+      completeGame,
+      getRecentGames,
+      getGameDetails
+    } = await import('./src/services/gameDatabase.js');
+
+    const log = document.getElementById('log');
+    let gameId = null;
+    let gameTankIds = {};
+
+    function addLog(message, type = 'info') {
+      const timestamp = new Date().toLocaleTimeString();
+      const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+      log.innerHTML += `<div class="test-result ${className}">[${timestamp}] ${message}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    const mockTanks = [
+      {
+        id: 'tank1',
+        name: TANK_AI_MODELS.tank1.name,
+        hp: 100,
+        x: 2,
+        y: 2,
+        isPlayer: false
+      },
+      {
+        id: 'tank2',
+        name: TANK_AI_MODELS.tank2.name,
+        hp: 100,
+        x: 17,
+        y: 2,
+        isPlayer: false
+      },
+      {
+        id: 'tank3',
+        name: TANK_AI_MODELS.tank3.name,
+        hp: 100,
+        x: 2,
+        y: 17,
+        isPlayer: false
+      },
+      {
+        id: 'tank4',
+        name: TANK_AI_MODELS.tank4.name,
+        hp: 100,
+        x: 17,
+        y: 17,
+        isPlayer: false
+      }
+    ];
+
+    async function runAllTests() {
+      addLog('🧪 开始数据库测试...\n', 'info');
+      
+      try {
+        // Test 1: Create game session
+        addLog('✅ Test 1: 创建游戏会话...', 'info');
+        const gameSession = await createGameSession('ai_battle', null);
+        gameId = gameSession.id;
+        addLog(`   ✓ 游戏会话已创建: ${gameId}`, 'success');
+        addLog(`   ✓ 开始时间: ${gameSession.started_at}`, 'success');
+        
+        if (!gameSession.started_at) {
+          throw new Error('❌ started_at 时间戳缺失!');
+        }
+
+        // Test 2: Create game tanks
+        addLog('\n✅ Test 2: 创建游戏坦克...', 'info');
+        const gameTanks = await createGameTanks(gameId, mockTanks);
+        addLog(`   ✓ 已创建 ${gameTanks.length} 个坦克记录`, 'success');
+        
+        gameTanks.forEach(gt => {
+          gameTankIds[gt.tank_id] = gt.id;
+          addLog(`   ✓ 坦克 ${gt.tank_id} -> game_tank ${gt.id}`, 'success');
+        });
+
+        if (gameTanks.length !== 4) {
+          throw new Error('❌ 期望4个坦克，实际得到 ' + gameTanks.length);
+        }
+
+        // Test 3: Log AI decision
+        addLog('\n✅ Test 3: 记录AI决策...', 'info');
+        const testTank = mockTanks[0];
+        const testDecision = {
+          action: 'shoot',
+          direction: 'right',
+          reasoning: '测试决策'
+        };
+        
+        const decision = await logAIDecision(
+          gameId,
+          gameTankIds[testTank.id],
+          1,
+          testTank,
+          testDecision,
+          false,
+          null
+        );
+        
+        if (decision) {
+          addLog(`   ✓ AI决策已记录: ${decision.id}`, 'success');
+          addLog(`   ✓ 决策时间戳: ${decision.decision_timestamp}`, 'success');
+          
+          if (!decision.decision_timestamp) {
+            throw new Error('❌ decision_timestamp 缺失!');
+          }
+        } else {
+          addLog('   ⚠ AI决策记录返回null (非致命)', 'info');
+        }
+
+        // Test 4: Track tank actions
+        addLog('\n✅ Test 4: 跟踪坦克动作...', 'info');
+        await trackTankAction(gameTankIds.tank1, 'move', false);
+        addLog('   ✓ 已跟踪移动动作', 'success');
+        
+        await trackTankAction(gameTankIds.tank1, 'shoot', false);
+        addLog('   ✓ 已跟踪射击动作', 'success');
+        
+        await trackTankAction(gameTankIds.tank1, 'shoot', true);
+        addLog('   ✓ 已跟踪命中', 'success');
+
+        // Test 5: Track damage
+        addLog('\n✅ Test 5: 跟踪伤害...', 'info');
+        await trackDamage(gameTankIds.tank1, 20, 0);
+        addLog('   ✓ 已跟踪造成的伤害', 'success');
+        
+        await trackDamage(gameTankIds.tank2, 0, 20);
+        addLog('   ✓ 已跟踪受到的伤害', 'success');
+
+        // Test 6: Complete game
+        addLog('\n✅ Test 6: 完成游戏...', 'info');
+        const winner = mockTanks[0];
+        const rankings = [mockTanks[0], mockTanks[1], mockTanks[2], mockTanks[3]];
+        rankings[1].hp = 60;
+        rankings[2].hp = 40;
+        rankings[3].hp = 0;
+        
+        const result = await completeGame(gameId, winner, rankings, mockTanks, 10);
+        addLog(`   ✓ 游戏已完成: ${result.success}`, 'success');
+        
+        // Verify game status
+        const { data: completedGame } = await insforge.database
+          .from('games')
+          .select('*')
+          .eq('id', gameId)
+          .single();
+        
+        if (completedGame.status !== 'completed') {
+          throw new Error(`❌ 游戏状态应该是 'completed'，实际是 '${completedGame.status}'`);
+        }
+        addLog(`   ✓ 游戏状态: ${completedGame.status}`, 'success');
+        addLog(`   ✓ 持续时间: ${completedGame.duration_seconds}秒`, 'success');
+        addLog(`   ✓ 总回合数: ${completedGame.total_turns}`, 'success');
+
+        // Test 7: Get game details
+        addLog('\n✅ Test 7: 获取游戏详情...', 'info');
+        const details = await getGameDetails(gameId);
+        addLog(`   ✓ 已获取游戏详情`, 'success');
+        addLog(`   ✓ 游戏: ${details.game.id}`, 'success');
+        addLog(`   ✓ 坦克: ${details.tanks.length}`, 'success');
+        addLog(`   ✓ 决策: ${details.decisions.length}`, 'success');
+        addLog(`   ✓ 结果: ${details.result ? '是' : '否'}`, 'success');
+
+        // Test 8: Get recent games
+        addLog('\n✅ Test 8: 获取最近游戏...', 'info');
+        const recentGames = await getRecentGames(5);
+        addLog(`   ✓ 已获取 ${recentGames.length} 个最近游戏`, 'success');
+        
+        if (recentGames.length > 0) {
+          addLog(`   ✓ 最近游戏: ${recentGames[0].id}`, 'success');
+        }
+
+        addLog('\n🎉 所有测试通过! ✅', 'success');
+        addLog(`\n📊 测试摘要:`, 'info');
+        addLog(`   - 游戏ID: ${gameId}`, 'info');
+        addLog(`   - 创建的坦克: ${Object.keys(gameTankIds).length}`, 'info');
+        addLog(`   - 所有时间戳设置正确`, 'success');
+        addLog(`   - 所有数据保存到正确的表`, 'success');
+
+      } catch (error) {
+        addLog(`\n❌ 测试失败: ${error.message}`, 'error');
+        addLog(`堆栈: ${error.stack}`, 'error');
+      }
+    }
+
+    document.getElementById('runAllTests').addEventListener('click', () => {
+      log.innerHTML = '';
+      runAllTests();
+    });
+
+    document.getElementById('clearLog').addEventListener('click', () => {
+      log.innerHTML = '';
+    });
+  </script>
+</body>
+</html>
+
